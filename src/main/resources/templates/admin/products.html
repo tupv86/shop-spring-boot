@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sản phẩm')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="toolbar">
+        <h1>Sản phẩm <small class="muted" th:text="|(${page.totalElements})|"></small></h1>
+        <form th:action="@{/admin/products}" method="get" class="actions">
+            <input type="search" name="q" th:value="${q}" placeholder="Tìm theo tên">
+            <select name="category" aria-label="Danh mục">
+                <option value="">Tất cả danh mục</option>
+                <option th:each="c : ${allCategories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == category}"></option>
+            </select>
+            <button type="submit" class="btn btn-outline">Lọc</button>
+            <a th:href="@{/admin/products/new}" class="btn">+ Thêm sản phẩm</a>
+        </form>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th class="num">Giá</th><th class="num">Tồn kho</th><th>Hiển thị</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${page.content}" th:classappend="${!p.active} ? 'inactive'">
+                <td>
+                    <span class="mini-thumb">
+                        <img th:if="${p.imageUrl}" th:src="@{${p.imageUrl}}" alt="">
+                        <th:block th:unless="${p.imageUrl}" th:text="${p.category?.icon}"></th:block>
+                    </span>
+                    <span th:text="${p.name}"></span>
+                </td>
+                <td th:text="${p.category?.name}"></td>
+                <td class="num" th:text="|${#numbers.formatInteger(p.price, 1, 'POINT')} ₫|"></td>
+                <td class="num" th:text="${p.stock}" th:classappend="${p.stock == 0} ? 'field-error'"></td>
+                <td th:text="${p.active ? 'Đang bán' : 'Đã ẩn'}"></td>
+                <td class="actions">
+                    <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline">Sửa</a>
+                    <form th:action="@{/admin/products/{id}/toggle(id=${p.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline" th:text="${p.active ? 'Ẩn' : 'Hiện'}"></button>
+                    </form>
+                    <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post"
+                          onsubmit="return confirm('Xóa vĩnh viễn sản phẩm này?')">
+                        <button type="submit" class="btn btn-sm">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:replace="~{fragments/layout :: pager(${page}, @{/admin/products(q=${q},category=${category})})}"></nav>
+</main>
+</body>
+</html>

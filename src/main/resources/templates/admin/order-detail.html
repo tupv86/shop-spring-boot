@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn #' + ${order.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="toolbar">
+        <h1>Đơn hàng #<span th:text="${order.id}"></span>
+            <span th:replace="~{fragments/layout :: status(${order.status})}"></span></h1>
+        <a th:href="@{/admin/orders}">← Danh sách đơn</a>
+    </div>
+    <div class="two-col">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Sản phẩm</th><th class="num">Đơn giá</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${order.items}">
+                    <td th:text="${i.productName}"></td>
+                    <td class="num" th:text="|${#numbers.formatInteger(i.unitPrice, 1, 'POINT')} ₫|"></td>
+                    <td class="num" th:text="${i.quantity}"></td>
+                    <td class="num" th:text="|${#numbers.formatInteger(i.subtotal, 1, 'POINT')} ₫|"></td>
+                </tr>
+                <tr><td colspan="3" class="right"><strong>Tổng cộng</strong></td>
+                    <td class="num"><strong th:text="|${#numbers.formatInteger(order.totalAmount, 1, 'POINT')} ₫|"></strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <aside class="panel">
+            <h3>Khách hàng</h3>
+            <p><span th:text="${order.user.fullName}"></span> (<span th:text="${order.user.username}"></span>)</p>
+            <h3>Giao đến</h3>
+            <p><strong th:text="${order.receiverName}"></strong> · <span th:text="${order.phone}"></span><br>
+                <span th:text="${order.address}"></span></p>
+            <p class="muted" th:if="${order.note}" th:text="|Ghi chú: ${order.note}|"></p>
+            <p class="muted" th:text="|Đặt lúc ${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}|"></p>
+
+            <form th:if="${order.status.name() != 'CANCELLED' and order.status.name() != 'COMPLETED'}"
+                  th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="form">
+                <label>Đổi trạng thái
+                    <select name="status">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                th:selected="${s == order.status}"></option>
+                    </select>
+                </label>
+                <button type="submit" class="btn">Cập nhật</button>
+                <p class="muted">Hủy đơn sẽ tự trả hàng về kho.</p>
+            </form>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Giỏ hàng')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Giỏ hàng</h1>
+
+    <div class="empty panel" th:if="${lines.empty}">
+        <div class="big">🛒</div>
+        <p>Giỏ hàng đang trống.</p>
+        <a th:href="@{/products}" class="btn">Tiếp tục mua sắm</a>
+    </div>
+
+    <div class="two-col" th:unless="${lines.empty}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Sản phẩm</th><th class="num">Đơn giá</th><th>Số lượng</th><th class="num">Thành tiền</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${lines}">
+                    <td>
+                        <span class="mini-thumb">
+                            <img th:if="${l.product.imageUrl}" th:src="@{${l.product.imageUrl}}" alt="">
+                            <th:block th:unless="${l.product.imageUrl}" th:text="${l.product.category?.icon}"></th:block>
+                        </span>
+                        <a th:href="@{/products/{id}(id=${l.product.id})}" th:text="${l.product.name}"></a>
+                        <div class="field-error" th:if="${l.quantity > l.product.stock}"
+                             th:text="|Chỉ còn ${l.product.stock} trong kho|"></div>
+                    </td>
+                    <td class="num" th:text="|${#numbers.formatInteger(l.product.price, 1, 'POINT')} ₫|"></td>
+                    <td>
+                        <form th:action="@{/cart/update}" method="post" class="actions">
+                            <input type="hidden" name="productId" th:value="${l.product.id}">
+                            <input type="number" name="quantity" class="qty-input" min="0" th:max="${l.product.stock}"
+                                   th:value="${l.quantity}" onchange="this.form.submit()" aria-label="Số lượng">
+                        </form>
+                    </td>
+                    <td class="num" th:text="|${#numbers.formatInteger(l.subtotal(), 1, 'POINT')} ₫|"></td>
+                    <td>
+                        <form th:action="@{/cart/remove}" method="post">
+                            <input type="hidden" name="productId" th:value="${l.product.id}">
+                            <button type="submit" class="btn btn-sm btn-outline" title="Xóa">✕</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <aside class="panel summary">
+            <h3>Tóm tắt đơn hàng</h3>
+            <div class="total"><span>Tổng cộng</span>
+                <span th:text="|${#numbers.formatInteger(total, 1, 'POINT')} ₫|"></span></div>
+            <p class="muted">Miễn phí giao hàng. Thanh toán khi nhận hàng (COD).</p>
+            <a th:href="@{/checkout}" class="btn btn-block">Tiến hành đặt hàng</a>
+            <p><a th:href="@{/products}">← Mua thêm</a></p>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

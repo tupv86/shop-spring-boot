@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div class="toolbar">
+        <h1 th:text="${form.id == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}"></h1>
+        <a th:href="@{/admin/products}">← Danh sách</a>
+    </div>
+    <!-- enctype multipart de gui kem file anh -->
+    <form th:action="@{/admin/products/save}" th:object="${form}" method="post" enctype="multipart/form-data"
+          class="panel form" novalidate>
+        <div class="alert error" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" th:field="*{imageUrl}">
+        <label>Tên sản phẩm
+            <input type="text" th:field="*{name}">
+            <span class="field-error" th:errors="*{name}"></span>
+        </label>
+        <div class="form-grid">
+            <label>Giá (₫)
+                <input type="number" th:field="*{price}" min="0" step="1000">
+                <span class="field-error" th:errors="*{price}"></span>
+            </label>
+            <label>Tồn kho
+                <input type="number" th:field="*{stock}" min="0">
+                <span class="field-error" th:errors="*{stock}"></span>
+            </label>
+        </div>
+        <label>Danh mục
+            <select th:field="*{categoryId}">
+                <option value="">-- Chọn danh mục --</option>
+                <option th:each="c : ${allCategories}" th:value="${c.id}" th:text="${c.icon + ' ' + c.name}"></option>
+            </select>
+            <span class="field-error" th:errors="*{categoryId}"></span>
+        </label>
+        <label>Mô tả
+            <textarea th:field="*{description}" rows="4"></textarea>
+        </label>
+        <label>Ảnh sản phẩm (JPG/PNG/WEBP, tối đa 5MB)
+            <input type="file" name="imageFile" accept="image/*">
+            <span th:if="*{imageUrl}" class="muted">Ảnh hiện tại: <img th:src="@{*{imageUrl}}" alt="" style="height:60px;vertical-align:middle"></span>
+        </label>
+        <label class="check"><input type="checkbox" th:field="*{active}"> Đang bán (hiển thị ở cửa hàng)</label>
+        <div class="actions">
+            <button type="submit" class="btn">Lưu</button>
+            <a th:href="@{/admin/products}" class="btn btn-outline">Hủy</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

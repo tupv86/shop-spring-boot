@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="toolbar">
+        <h1>Đơn hàng</h1>
+        <div class="filter-tabs">
+            <a th:href="@{/admin/orders}" th:classappend="${status == null} ? 'active'">Tất cả</a>
+            <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s})}" th:text="${s.label}"
+               th:classappend="${s == status} ? 'active'"></a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: adminOrderTable(${page.content})}"></div>
+
+    <nav th:replace="~{fragments/layout :: pager(${page}, @{/admin/orders(status=${status})})}"></nav>
+</main>
+</body>
+</html>

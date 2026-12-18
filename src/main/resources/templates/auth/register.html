@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đăng ký')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div class="panel auth-box">
+        <h1>Tạo tài khoản</h1>
+        <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+            <label>Tên đăng nhập
+                <input type="text" th:field="*{username}" autofocus>
+                <span class="field-error" th:errors="*{username}"></span>
+            </label>
+            <label>Họ và tên
+                <input type="text" th:field="*{fullName}">
+                <span class="field-error" th:errors="*{fullName}"></span>
+            </label>
+            <label>Email
+                <input type="email" th:field="*{email}">
+                <span class="field-error" th:errors="*{email}"></span>
+            </label>
+            <label>Mật khẩu
+                <input type="password" th:field="*{password}">
+                <span class="field-error" th:errors="*{password}"></span>
+            </label>
+            <label>Nhập lại mật khẩu
+                <input type="password" th:field="*{confirmPassword}">
+                <span class="field-error" th:errors="*{confirmPassword}"></span>
+            </label>
+            <button type="submit" class="btn">Đăng ký</button>
+        </form>
+        <p>Đã có tài khoản? <a th:href="@{/login}"><strong>Đăng nhập</strong></a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

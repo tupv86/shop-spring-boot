@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Sản phẩm')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="toolbar">
+        <h1>
+            <th:block th:if="${q}">Kết quả cho "<span th:text="${q}"></span>"</th:block>
+            <th:block th:unless="${q}">Sản phẩm</th:block>
+            <small class="muted" th:text="|(${page.totalElements})|"></small>
+        </h1>
+        <form th:action="@{/products}" method="get" class="actions">
+            <input type="hidden" name="q" th:value="${q}">
+            <select name="category" onchange="this.form.submit()" aria-label="Danh mục">
+                <option value="">Tất cả danh mục</option>
+                <option th:each="c : ${allCategories}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${c.id == category}"></option>
+            </select>
+            <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp">
+                <option value="new" th:selected="${sort == 'new'}">Mới nhất</option>
+                <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
+                <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option>
+                <option value="name" th:selected="${sort == 'name'}">Tên A–Z</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="grid" th:unless="${page.empty}">
+        <th:block th:each="p : ${page.content}"><article th:replace="~{fragments/layout :: productCard(${p})}"></article></th:block>
+    </div>
+    <div class="empty panel" th:if="${page.empty}">
+        <div class="big">🔍</div>
+        <p>Không tìm thấy sản phẩm phù hợp.</p>
+        <a th:href="@{/products}" class="btn">Xem tất cả sản phẩm</a>
+    </div>
+
+    <nav th:replace="~{fragments/layout :: pager(${page}, @{/products(q=${q},category=${category},sort=${sort})})}"></nav>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

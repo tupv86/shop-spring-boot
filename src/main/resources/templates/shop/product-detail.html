@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div class="breadcrumb">
+        <a th:href="@{/}">Trang chủ</a> ›
+        <a th:if="${product.category}" th:href="@{/products(category=${product.category.id})}"
+           th:text="${product.category.name}"></a> ›
+        <span th:text="${product.name}"></span>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="detail">
+        <div class="thumb card">
+            <img th:if="${product.imageUrl}" th:src="@{${product.imageUrl}}" th:alt="${product.name}">
+            <span th:unless="${product.imageUrl}" class="thumb-icon"
+                  th:text="${product.category != null ? product.category.icon : '📦'}">📦</span>
+        </div>
+        <div class="panel">
+            <h1 th:text="${product.name}">Tên sản phẩm</h1>
+            <div class="price" th:text="|${#numbers.formatInteger(product.price, 1, 'POINT')} ₫|">0 ₫</div>
+            <p class="stock ok" th:if="${product.inStock}" th:text="|Còn hàng (${product.stock})|"></p>
+            <p class="stock out" th:unless="${product.inStock}">Tạm hết hàng</p>
+            <p th:text="${product.description}">Mô tả</p>
+
+            <form th:action="@{/cart/add}" method="post" th:if="${product.inStock}">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <div class="qty-row">
+                    <label for="qty">Số lượng</label>
+                    <input id="qty" type="number" name="quantity" value="1" min="1" th:max="${product.stock}">
+                </div>
+                <button type="submit" class="btn" name="redirect" th:value="@{/products/{id}(id=${product.id})}">🛒 Thêm vào giỏ</button>
+                <button type="submit" class="btn btn-dark" name="redirect" value="/cart">Mua ngay</button>
+            </form>
+        </div>
+    </div>
+
+    <th:block th:if="${related != null and !related.empty}">
+        <h2>Sản phẩm cùng loại</h2>
+        <div class="grid">
+            <th:block th:each="p : ${related}"><article th:replace="~{fragments/layout :: productCard(${p})}"></article></th:block>
+        </div>
+    </th:block>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

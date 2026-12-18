@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Trang chủ')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <section class="hero">
+        <h1>Công nghệ chính hãng, giá tốt mỗi ngày</h1>
+        <p>Điện thoại, laptop, âm thanh, phụ kiện — giao nhanh toàn quốc.</p>
+        <a th:href="@{/products}" class="btn">Mua sắm ngay</a>
+    </section>
+
+    <div class="cat-tiles">
+        <a th:each="c : ${allCategories}" th:href="@{/products(category=${c.id})}" class="cat-tile">
+            <span th:text="${c.icon}">📦</span><th:block th:text="${c.name}">Danh mục</th:block>
+        </a>
+    </div>
+
+    <div class="section-title">
+        <h2>Sản phẩm mới</h2>
+        <a th:href="@{/products}">Xem tất cả →</a>
+    </div>
+    <div class="grid">
+        <th:block th:each="p : ${newProducts}"><article th:replace="~{fragments/layout :: productCard(${p})}"></article></th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

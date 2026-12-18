@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản trị')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="kpis">
+        <div class="kpi"><div class="label">Doanh thu (trừ đơn hủy)</div>
+            <div class="value" th:text="|${#numbers.formatInteger(revenue, 1, 'POINT')} ₫|"></div></div>
+        <div class="kpi"><div class="label">Tổng đơn hàng</div><div class="value" th:text="${orderCount}"></div></div>
+        <div class="kpi" th:classappend="${pendingCount > 0} ? 'warn'"><div class="label">Đơn chờ xác nhận</div>
+            <div class="value" th:text="${pendingCount}"></div></div>
+        <div class="kpi"><div class="label">Sản phẩm</div><div class="value" th:text="${productCount}"></div></div>
+        <div class="kpi" th:classappend="${outOfStock > 0} ? 'warn'"><div class="label">Hết hàng</div>
+            <div class="value" th:text="${outOfStock}"></div></div>
+        <div class="kpi"><div class="label">Tài khoản</div><div class="value" th:text="${userCount}"></div></div>
+    </div>
+    <div class="section-title"><h2>Đơn hàng gần đây</h2><a th:href="@{/admin/orders}">Xem tất cả →</a></div>
+    <div th:replace="~{fragments/layout :: adminOrderTable(${recentOrders})}"></div>
+</main>
+</body>
+</html>

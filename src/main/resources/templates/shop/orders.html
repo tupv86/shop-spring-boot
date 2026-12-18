@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đơn hàng của tôi')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Đơn hàng của tôi</h1>
+    <div class="empty panel" th:if="${orders.empty}">
+        <div class="big">📦</div>
+        <p>Bạn chưa có đơn hàng nào.</p>
+        <a th:href="@{/products}" class="btn">Mua sắm ngay</a>
+    </div>
+    <div class="table-wrap" th:unless="${orders.empty}">
+        <table>
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Người nhận</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td th:text="|#${o.id}|"></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${o.receiverName}"></td>
+                <td class="num" th:text="|${#numbers.formatInteger(o.totalAmount, 1, 'POINT')} ₫|"></td>
+                <td><span th:replace="~{fragments/layout :: status(${o.status})}"></span></td>
+                <td><a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline">Chi tiết</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

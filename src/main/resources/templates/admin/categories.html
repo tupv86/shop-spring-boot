@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Danh mục')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: adminHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Danh mục</h1>
+    <!-- Moi dong co 1 form rieng, dat ngoai bang; o input tro toi form bang thuoc tinh form="..." -->
+    <form th:each="c : ${categories}" th:action="@{/admin/categories/save}" method="post" th:id="|f${c.id}|">
+        <input type="hidden" name="id" th:value="${c.id}">
+    </form>
+    <div class="two-col">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Icon</th><th>Tên</th><th class="num">Số sản phẩm</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${categories}">
+                    <td><input type="text" name="icon" th:value="${c.icon}" th:form="|f${c.id}|" style="width:60px" aria-label="Icon"></td>
+                    <td><input type="text" name="name" th:value="${c.name}" th:form="|f${c.id}|" aria-label="Tên"></td>
+                    <td class="num" th:text="${counts[c.id]}"></td>
+                    <td class="actions">
+                        <button type="submit" class="btn btn-sm btn-outline" th:form="|f${c.id}|">Lưu</button>
+                        <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"
+                              onsubmit="return confirm('Xóa danh mục này?')">
+                            <button type="submit" class="btn btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <form th:action="@{/admin/categories/save}" method="post" class="panel form">
+            <h3>Thêm danh mục</h3>
+            <label>Tên <input type="text" name="name" required maxlength="100"></label>
+            <label>Icon (emoji) <input type="text" name="icon" placeholder="📦" maxlength="10"></label>
+            <button type="submit" class="btn">Thêm</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

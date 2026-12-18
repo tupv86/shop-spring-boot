@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đăng nhập')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div class="panel auth-box">
+        <h1>Đăng nhập</h1>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="alert error" th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu</div>
+        <!-- POST /login do Spring Security xu ly; ten truong mac dinh la username/password -->
+        <form th:action="@{/login}" method="post" class="form">
+            <label>Tên đăng nhập <input type="text" name="username" autofocus required></label>
+            <label>Mật khẩu <input type="password" name="password" required></label>
+            <button type="submit" class="btn">Đăng nhập</button>
+        </form>
+        <p>Chưa có tài khoản? <a th:href="@{/register}"><strong>Đăng ký</strong></a></p>
+        <p class="hint">Tài khoản mẫu để học: xem mục "Tài khoản mẫu" trong README.md</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>

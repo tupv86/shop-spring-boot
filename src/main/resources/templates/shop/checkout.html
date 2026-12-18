@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đặt hàng')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: siteHeader}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Thông tin giao hàng</h1>
+    <div class="two-col">
+        <form th:action="@{/checkout}" th:object="${form}" method="post" class="panel form" novalidate>
+            <label>Người nhận
+                <input type="text" th:field="*{receiverName}">
+                <span class="field-error" th:errors="*{receiverName}"></span>
+            </label>
+            <label>Số điện thoại
+                <input type="tel" th:field="*{phone}" placeholder="0901234567">
+                <span class="field-error" th:errors="*{phone}"></span>
+            </label>
+            <label>Địa chỉ giao hàng
+                <input type="text" th:field="*{address}" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                <span class="field-error" th:errors="*{address}"></span>
+            </label>
+            <label>Ghi chú
+                <textarea th:field="*{note}" rows="3" placeholder="Giao giờ hành chính..."></textarea>
+            </label>
+            <button type="submit" class="btn btn-green">Xác nhận đặt hàng (COD)</button>
+        </form>
+        <aside class="panel summary">
+            <h3>Đơn hàng</h3>
+            <table>
+                <tr th:each="l : ${lines}">
+                    <td th:text="|${l.product.name} × ${l.quantity}|"></td>
+                    <td class="num" th:text="|${#numbers.formatInteger(l.subtotal(), 1, 'POINT')} ₫|"></td>
+                </tr>
+            </table>
+            <div class="total"><span>Tổng cộng</span>
+                <span th:text="|${#numbers.formatInteger(total, 1, 'POINT')} ₫|"></span></div>
+            <a th:href="@{/cart}">← Sửa giỏ hàng</a>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+</body>
+</html>
