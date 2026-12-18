@@ -40,6 +40,15 @@ public class ShopOrder {
     @Column(nullable = false)
     private long totalAmount;
 
+    /** Cot cho phep null de cac don tao truoc khi co VNPAY van doc duoc (null = COD). */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private PaymentMethod paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private PaymentStatus paymentStatus;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -73,4 +82,17 @@ public class ShopOrder {
     public void setTotalAmount(long totalAmount) { this.totalAmount = totalAmount; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public List<OrderItem> getItems() { return items; }
+    public PaymentMethod getPaymentMethod() { return paymentMethod != null ? paymentMethod : PaymentMethod.COD; }
+    public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
+    public PaymentStatus getPaymentStatus() { return paymentStatus != null ? paymentStatus : PaymentStatus.UNPAID; }
+    public void setPaymentStatus(PaymentStatus paymentStatus) { this.paymentStatus = paymentStatus; }
+
+    public boolean isPaid() {
+        return getPaymentStatus() == PaymentStatus.PAID;
+    }
+
+    /** Don VNPAY chua tra tien va con dang cho xu ly thi khach duoc bam "Thanh toan" (lan dau hoac lai). */
+    public boolean isAwaitingOnlinePayment() {
+        return getPaymentMethod() == PaymentMethod.VNPAY && !isPaid() && status == OrderStatus.PENDING;
+    }
 }

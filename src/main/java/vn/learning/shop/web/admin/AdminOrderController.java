@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.learning.shop.entity.OrderStatus;
 import vn.learning.shop.repository.OrderRepository;
+import vn.learning.shop.repository.VnpayTransactionRepository;
 import vn.learning.shop.service.BusinessException;
 import vn.learning.shop.service.OrderService;
 
@@ -16,10 +17,13 @@ public class AdminOrderController {
 
     private final OrderRepository orderRepository;
     private final OrderService orderService;
+    private final VnpayTransactionRepository vnpayTxnRepository;
 
-    public AdminOrderController(OrderRepository orderRepository, OrderService orderService) {
+    public AdminOrderController(OrderRepository orderRepository, OrderService orderService,
+                                VnpayTransactionRepository vnpayTxnRepository) {
         this.orderRepository = orderRepository;
         this.orderService = orderService;
+        this.vnpayTxnRepository = vnpayTxnRepository;
     }
 
     @GetMapping
@@ -38,6 +42,7 @@ public class AdminOrderController {
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("order", orderRepository.findWithItemsById(id).orElseThrow());
         model.addAttribute("statuses", OrderStatus.values());
+        model.addAttribute("payments", vnpayTxnRepository.findByOrderIdOrderByCreatedAtDesc(id));
         return "admin/order-detail";
     }
 

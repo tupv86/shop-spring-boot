@@ -42,6 +42,9 @@ public class OrderService {
         order.setPhone(form.getPhone().trim());
         order.setAddress(form.getAddress().trim());
         order.setNote(form.getNote());
+        PaymentMethod method = form.getPaymentMethod() != null ? form.getPaymentMethod() : PaymentMethod.COD;
+        order.setPaymentMethod(method);
+        order.setPaymentStatus(method == PaymentMethod.VNPAY ? PaymentStatus.PENDING : PaymentStatus.UNPAID);
 
         long total = 0;
         for (CartLine line : lines) {
@@ -91,6 +94,9 @@ public class OrderService {
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đơn hàng"));
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new BusinessException("Chỉ hủy được đơn đang chờ xác nhận");
+        }
+        if (order.isPaid()) {
+            throw new BusinessException("Đơn đã thanh toán online, vui lòng liên hệ shop để hủy và hoàn tiền");
         }
         changeStatus(orderId, OrderStatus.CANCELLED);
     }

@@ -96,6 +96,31 @@
 <span th:fragment="status(s)" th:class="|status status-${#strings.toLowerCase(s.name())}|"
       th:text="${s.label}">Trạng thái</span>
 
+<!-- ===== Nhan trang thai thanh toan ===== -->
+<span th:fragment="payStatus(o)" th:class="|status pay-${#strings.toLowerCase(o.paymentStatus.name())}|"
+      th:text="${o.paymentMethod.name() == 'COD' and !o.paid ? 'COD' : o.paymentStatus.label}">COD</span>
+
+<!-- ===== Bang giao dich VNPAY cua 1 don ===== -->
+<div th:fragment="vnpayTable(payments)" class="table-wrap mt" th:if="${payments != null and !payments.empty}">
+    <table>
+        <thead><tr><th>Mã GD (TxnRef)</th><th>Tạo lúc</th><th>Kết quả</th><th>Mã GD VNPAY</th><th>Ngân hàng</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${payments}">
+            <td th:text="${p.txnRef}"></td>
+            <td th:text="${#temporals.format(p.createdAt, 'dd/MM HH:mm:ss')}"></td>
+            <td>
+                <span th:class="|status vnp-${#strings.toLowerCase(p.status.name())}|"
+                      th:text="${p.status.name() == 'SUCCESS' ? 'Thành công' : (p.status.name() == 'FAILED' ? 'Không thành công' : 'Đang chờ')}"></span>
+                <small class="muted" th:if="${p.responseCode != null and p.responseCode != '00'}"
+                       th:text="|(mã ${p.responseCode})|"></small>
+            </td>
+            <td th:text="${p.transactionNo}"></td>
+            <td th:text="${p.bankCode != null ? p.bankCode + (p.cardType != null ? ' / ' + p.cardType : '') : ''}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
 <!-- ===== Phan trang: page = org.springframework.data.domain.Page ===== -->
 <nav th:fragment="pager(page, baseUrl)" class="pager" th:if="${page.totalPages > 1}">
     <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
@@ -106,7 +131,7 @@
 <!-- ===== Bang don hang (dung o trang tong quan va trang don hang admin) ===== -->
 <div th:fragment="adminOrderTable(orders)" class="table-wrap">
     <table>
-        <thead><tr><th>Mã</th><th>Ngày đặt</th><th>Khách hàng</th><th>Người nhận</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+        <thead><tr><th>Mã</th><th>Ngày đặt</th><th>Khách hàng</th><th>Người nhận</th><th class="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
         <tr th:each="o : ${orders}">
             <td th:text="|#${o.id}|"></td>
@@ -114,10 +139,11 @@
             <td th:text="${o.user.username}"></td>
             <td th:text="|${o.receiverName} · ${o.phone}|"></td>
             <td class="num" th:text="|${#numbers.formatInteger(o.totalAmount, 1, 'POINT')} ₫|"></td>
+            <td><span th:replace="~{fragments/layout :: payStatus(${o})}"></span></td>
             <td><span th:replace="~{fragments/layout :: status(${o.status})}"></span></td>
             <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline">Xử lý</a></td>
         </tr>
-        <tr th:if="${orders.empty}"><td colspan="7" class="empty">Chưa có đơn hàng</td></tr>
+        <tr th:if="${orders.empty}"><td colspan="8" class="empty">Chưa có đơn hàng</td></tr>
         </tbody>
     </table>
 </div>

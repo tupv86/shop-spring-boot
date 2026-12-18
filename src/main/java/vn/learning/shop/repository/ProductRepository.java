@@ -19,7 +19,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             select p from Product p
             where (:onlyActive = false or p.active = true)
               and (:categoryId is null or p.category.id = :categoryId)
-              and (:keyword is null or lower(p.name) like lower(concat('%', :keyword, '%')))
+              and (:keyword = '' or lower(p.name) like lower(concat('%', :keyword, '%')))
             """)
     Page<Product> search(@Param("keyword") String keyword,
                          @Param("categoryId") Long categoryId,

@@ -1,0 +1,37 @@
+# Render Blueprint: tao 1 web service (Docker) + 1 PostgreSQL, noi san voi nhau.
+# Bien co "sync: false" se duoc Render hoi khi tao Blueprint (khong luu trong git).
+databases:
+  - name: techshop-db
+    plan: free
+    region: singapore
+    databaseName: techshop
+    user: techshop
+
+services:
+  - type: web
+    name: techshop
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase: { name: techshop-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: techshop-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: techshop-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: techshop-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: techshop-db, property: password }
+      # Mat khau admin ngau nhien do Render tao - xem trong tab Environment cua service
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      # Ma VNPAY sandbox: nhap tren Render, khong ghi vao day
+      - key: VNPAY_TMN_CODE
+        sync: false
+      - key: VNPAY_HASH_SECRET
+        sync: false

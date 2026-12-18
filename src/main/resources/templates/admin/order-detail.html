@@ -25,10 +25,15 @@
                     <td class="num"><strong th:text="|${#numbers.formatInteger(order.totalAmount, 1, 'POINT')} ₫|"></strong></td></tr>
                 </tbody>
             </table>
+            <div th:replace="~{fragments/layout :: vnpayTable(${payments})}"></div>
         </div>
         <aside class="panel">
             <h3>Khách hàng</h3>
             <p><span th:text="${order.user.fullName}"></span> (<span th:text="${order.user.username}"></span>)</p>
+            <h3>Thanh toán</h3>
+            <p><span th:text="${order.paymentMethod.label}"></span>
+                <span th:replace="~{fragments/layout :: payStatus(${order})}"></span></p>
+            <p class="field-error" th:if="${order.paid and order.status.name() == 'CANCELLED'}">⚠️ Đơn đã hủy nhưng khách đã thanh toán — cần hoàn tiền trên trang quản trị merchant VNPAY.</p>
             <h3>Giao đến</h3>
             <p><strong th:text="${order.receiverName}"></strong> · <span th:text="${order.phone}"></span><br>
                 <span th:text="${order.address}"></span></p>

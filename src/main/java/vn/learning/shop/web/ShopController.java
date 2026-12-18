@@ -44,7 +44,7 @@ public class ShopController {
             case "name" -> Sort.by("name").ascending();
             default -> Sort.by("createdAt").descending();
         };
-        String keyword = (q == null || q.isBlank()) ? null : q.trim();
+        String keyword = q == null ? "" : q.trim(); // khong truyen null: PostgreSQL khong suy duoc kieu
         Page<Product> result = productRepository.search(keyword, category, true,
                 PageRequest.of(Math.max(page, 0), PAGE_SIZE, s));
         model.addAttribute("page", result);

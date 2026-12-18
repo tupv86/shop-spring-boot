@@ -8,6 +8,7 @@
     <h1>Thông tin giao hàng</h1>
     <div class="two-col">
         <form th:action="@{/checkout}" th:object="${form}" method="post" class="panel form" novalidate>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
             <label>Người nhận
                 <input type="text" th:field="*{receiverName}">
                 <span class="field-error" th:errors="*{receiverName}"></span>
@@ -23,7 +24,29 @@
             <label>Ghi chú
                 <textarea th:field="*{note}" rows="3" placeholder="Giao giờ hành chính..."></textarea>
             </label>
-            <button type="submit" class="btn btn-green">Xác nhận đặt hàng (COD)</button>
+            <fieldset class="pay-methods">
+                <legend>Phương thức thanh toán</legend>
+                <label class="pay-option">
+                    <input type="radio" th:field="*{paymentMethod}" value="COD">
+                    <span><strong>💵 Thanh toán khi nhận hàng (COD)</strong></span>
+                </label>
+                <label class="pay-option" th:classappend="${!vnpayEnabled} ? 'disabled'">
+                    <input type="radio" th:field="*{paymentMethod}" value="VNPAY" th:disabled="${!vnpayEnabled}">
+                    <span><strong>💳 Thanh toán online qua VNPAY</strong><br>
+                        <small class="muted" th:if="${vnpayEnabled}">ATM/Internet Banking, thẻ quốc tế, quét mã VNPAY-QR</small>
+                        <small class="muted" th:unless="${vnpayEnabled}">Chưa cấu hình (xem README → Thanh toán VNPAY)</small></span>
+                </label>
+                <label th:if="${vnpayEnabled}" class="bank-select">Chọn trước cách thanh toán (tùy chọn)
+                    <select th:field="*{bankCode}">
+                        <option value="">Chọn tại trang VNPAY</option>
+                        <option value="VNPAYQR">Quét mã VNPAY-QR</option>
+                        <option value="VNBANK">Thẻ ATM / Tài khoản nội địa</option>
+                        <option value="INTCARD">Thẻ quốc tế</option>
+                    </select>
+                </label>
+                <span class="field-error" th:errors="*{paymentMethod}"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-green">Đặt hàng</button>
         </form>
         <aside class="panel summary">
             <h3>Đơn hàng</h3>

@@ -13,13 +13,14 @@
     </div>
     <div class="table-wrap" th:unless="${orders.empty}">
         <table>
-            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Người nhận</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Người nhận</th><th class="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody>
             <tr th:each="o : ${orders}">
                 <td th:text="|#${o.id}|"></td>
                 <td th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
                 <td th:text="${o.receiverName}"></td>
                 <td class="num" th:text="|${#numbers.formatInteger(o.totalAmount, 1, 'POINT')} ₫|"></td>
+                <td><span th:replace="~{fragments/layout :: payStatus(${o})}"></span></td>
                 <td><span th:replace="~{fragments/layout :: status(${o.status})}"></span></td>
                 <td><a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline">Chi tiết</a></td>
             </tr>

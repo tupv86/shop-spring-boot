@@ -36,3 +36,6 @@ build/
 data/
 uploads/
 
+
+### Thong tin bi mat chay local (KHONG commit) ###
+vnpay-local.properties

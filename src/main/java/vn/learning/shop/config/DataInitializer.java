@@ -2,6 +2,7 @@ package vn.learning.shop.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,10 @@ public class DataInitializer implements CommandLineRunner {
     private final AppUserRepository userRepo;
     private final PasswordEncoder encoder;
 
+    /** Tren server that phai dat bien ADMIN_PASSWORD; mac dinh admin123 chi dung tren may ca nhan. */
+    @Value("${ADMIN_PASSWORD:admin123}")
+    private String adminPassword;
+
     public DataInitializer(CategoryRepository categoryRepo, ProductRepository productRepo,
                            AppUserRepository userRepo, PasswordEncoder encoder) {
         this.categoryRepo = categoryRepo;
@@ -37,7 +42,7 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (!userRepo.existsByUsername("admin")) {
-            userRepo.save(new AppUser("admin", encoder.encode("admin123"), "Quản trị viên", "admin@shop.local", Role.ADMIN));
+            userRepo.save(new AppUser("admin", encoder.encode(adminPassword), "Quản trị viên", "admin@shop.local", Role.ADMIN));
             userRepo.save(new AppUser("khach", encoder.encode("khach123"), "Khách hàng mẫu", "khach@shop.local", Role.CUSTOMER));
             log.info("Da tao tai khoan mau: admin / khach (xem README)");
         }

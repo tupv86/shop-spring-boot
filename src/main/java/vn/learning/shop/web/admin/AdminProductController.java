@@ -36,7 +36,7 @@ public class AdminProductController {
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(required = false) Long category,
                        @RequestParam(defaultValue = "0") int page, Model model) {
-        String keyword = (q == null || q.isBlank()) ? null : q.trim();
+        String keyword = q == null ? "" : q.trim();
         model.addAttribute("page", productRepository.search(keyword, category, false,
                 PageRequest.of(Math.max(page, 0), 15, Sort.by("id").descending())));
         model.addAttribute("q", keyword);

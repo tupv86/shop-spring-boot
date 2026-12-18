@@ -27,6 +27,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/products/**", "/cart/**", "/register", "/login", "/error",
                         "/css/**", "/js/**", "/uploads/**", "/favicon.ico").permitAll()
+                // VNPAY goi IPN tu server cua ho (khong co phien dang nhap); Return URL chi doc + kiem chu ky
+                .requestMatchers("/payment/vnpay/ipn", "/payment/vnpay/return").permitAll()
                 .requestMatchers("/admin/**", "/h2-console/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form

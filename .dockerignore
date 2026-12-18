@@ -1,0 +1,9 @@
+target/
+data/
+uploads/
+.git/
+.claude/
+.idea/
+.vscode/
+vnpay-local.properties
+*.ps1

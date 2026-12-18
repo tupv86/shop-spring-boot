@@ -23,6 +23,7 @@
                 </tr>
                 </tbody>
             </table>
+            <div th:replace="~{fragments/layout :: vnpayTable(${payments})}"></div>
         </div>
         <aside class="panel summary">
             <h3>Giao đến</h3>
@@ -32,7 +33,14 @@
             <p class="muted" th:text="|Đặt lúc ${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}|"></p>
             <div class="total"><span>Tổng cộng</span>
                 <span th:text="|${#numbers.formatInteger(order.totalAmount, 1, 'POINT')} ₫|"></span></div>
-            <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${order.id})}"
+            <p>Thanh toán: <strong th:text="${order.paymentMethod.label}"></strong>
+                <span th:replace="~{fragments/layout :: payStatus(${order})}"></span></p>
+            <form th:if="${order.awaitingOnlinePayment and vnpayEnabled}"
+                  th:action="@{/payment/vnpay/pay/{id}(id=${order.id})}" method="post" class="mt">
+                <button type="submit" class="btn btn-green btn-block"
+                        th:text="${order.paymentStatus.name() == 'FAILED' ? '💳 Thanh toán lại qua VNPAY' : '💳 Thanh toán qua VNPAY'}">Thanh toán</button>
+            </form>
+            <form th:if="${order.status.name() == 'PENDING' and !order.paid}" th:action="@{/orders/{id}/cancel(id=${order.id})}"
                   method="post" onsubmit="return confirm('Hủy đơn hàng này?')">
                 <button type="submit" class="btn btn-outline btn-block">Hủy đơn</button>
             </form>

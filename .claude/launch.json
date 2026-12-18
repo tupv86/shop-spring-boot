@@ -5,7 +5,7 @@
       "name": "shop",
       "runtimeExecutable": "cmd.exe",
       "runtimeArgs": ["/c", "mvnw.cmd", "-q", "spring-boot:run"],
-      "port": 8080
+      "port": 8085
     }
   ]
 }

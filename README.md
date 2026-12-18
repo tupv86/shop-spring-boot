@@ -44,7 +44,7 @@ Hibernate tự tạo bảng, `DataInitializer` tự thêm dữ liệu mẫu ở 
 $env:DB_URL = 'jdbc:mysql://localhost:3306/techshop'; $env:DB_USERNAME = 'techshop'; $env:DB_PASSWORD = '...'
 ```
 
-Mở http://localhost:8080. Dừng bằng `Ctrl + C`.
+Mở http://localhost:8085. Dừng bằng `Ctrl + C`.
 
 Trong VS Code: cài *Extension Pack for Java* + *Spring Boot Extension Pack*, mở thư mục này, chạy `ShopApplication.java`.
 
@@ -73,7 +73,7 @@ Muốn làm lại từ đầu: tắt ứng dụng, xóa các bảng trong databa
 - Đơn hàng: lọc theo trạng thái, đổi trạng thái (hủy → trả hàng về kho)
 - Sản phẩm: thêm / sửa / ẩn / xóa, upload ảnh
 - Danh mục: thêm / sửa / xóa (chặn xóa khi còn sản phẩm)
-- Xem database: MySQL dùng phpMyAdmin (http://localhost/phpmyadmin, cần Start cả Apache trong XAMPP) hoặc `mysql.exe -u techshop -p techshop`. Với profile H2: http://localhost:8080/h2-console — JDBC URL `jdbc:h2:file:./data/shopdb`, user `sa`
+- Xem database: MySQL dùng phpMyAdmin (http://localhost/phpmyadmin, cần Start cả Apache trong XAMPP) hoặc `mysql.exe -u techshop -p techshop`. Với profile H2: http://localhost:8085/h2-console — JDBC URL `jdbc:h2:file:./data/shopdb`, user `sa`
 
 ## Cấu trúc code
 
@@ -129,6 +129,68 @@ Luồng một request, ví dụ thêm vào giỏ:
 | Chụp lại giá lúc mua (đổi giá không ảnh hưởng đơn cũ) | `OrderItem` |
 | Upload file an toàn (kiểm tra loại, đổi tên ngẫu nhiên) | `FileStorageService` |
 
+## Thanh toán VNPAY
+
+Tích hợp Cổng thanh toán VNPAY (`vnp_Command=pay`) theo tài liệu đặc tả **VNPAY Payment Gateway Techspec 2.1.1**.
+
+### Cấu hình (bắt buộc để bật VNPAY)
+
+Thông tin merchant là **bí mật**: chỉ đặt qua biến môi trường, không ghi vào file và không commit.
+
+```powershell
+$env:VNPAY_TMN_CODE    = "<TMN Code sandbox VNPAY cấp>"
+$env:VNPAY_HASH_SECRET = "<Hash Secret sandbox VNPAY cấp>"
+.\mvnw.cmd spring-boot:run
+```
+
+| Biến môi trường | Mặc định |
+|---|---|
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | trống → lựa chọn VNPAY bị khóa ở trang đặt hàng |
+| `VNPAY_PAY_URL` | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` |
+| `VNPAY_RETURN_URL` | `http://localhost:8085/payment/vnpay/return` |
+
+**IPN URL** cần đăng ký với VNPAY: `https://<domain-public>/payment/vnpay/ipn`. Chạy ở localhost thì VNPAY không gọi IPN vào được; lúc đó kết quả vẫn được ghi nhận qua Return URL (đã kiểm chữ ký). Muốn thử IPN thật, dùng một tunnel như ngrok hoặc cloudflared.
+
+### Luồng xử lý
+
+1. Khách chọn **Thanh toán online qua VNPAY** (tùy chọn chọn trước QR / ATM / thẻ quốc tế qua `vnp_BankCode`), bấm Đặt hàng. Đơn được tạo với trạng thái thanh toán *Chờ thanh toán*, rồi khách được chuyển sang VNPAY.
+2. Mỗi lần thanh toán là một bản ghi `vnpay_transactions` với `vnp_TxnRef` riêng (dạng `<mãĐơn>T<giờ><số ngẫu nhiên>`), nên khách **thanh toán lại** được khi lần trước lỗi hoặc hủy.
+3. Khi VNPAY gọi `/payment/vnpay/ipn` hoặc chuyển khách về `/payment/vnpay/return`, cả hai đi qua `VnpayService.handleCallback()`, kiểm tra theo đúng thứ tự VNPAY yêu cầu: **chữ ký → mã giao dịch → số tiền → đã xử lý chưa → cập nhật**. Kết quả trả cho VNPAY theo bảng mã ở mục 2.5.7.1 của tài liệu: `00` thành công, `01` không có đơn, `02` đã xử lý, `04` sai số tiền, `97` sai chữ ký, `99` lỗi.
+4. Thành công khi `vnp_ResponseCode = 00` **và** `vnp_TransactionStatus = 00`.
+
+### Điểm cần nhớ khi đọc tài liệu
+
+- Chữ ký: sắp xếp tham số theo alphabet, bỏ tham số rỗng, ghép `key=value` (value đã **URL-encode**) bằng `&`, rồi **HMAC-SHA512** với Hash Secret. Đoạn code Java mẫu cuối file PDF (MD5, value chưa encode) là bản cũ, đừng dùng.
+- `vnp_Amount` = số tiền VND × 100.
+- Ngày giờ theo **GMT+7** (`Asia/Ho_Chi_Minh`). Code demo cũ dùng `Etc/GMT+7`, thực ra là UTC**−**7, sai 14 tiếng.
+- `vnp_OrderInfo` viết tiếng Việt không dấu.
+- Chữ ký được so sánh bằng `MessageDigest.isEqual` (thời gian hằng số), và bản ghi giao dịch có `@Version` để IPN và Return đến cùng lúc không ghi 2 lần.
+
+### Code
+
+| File | Vai trò |
+|---|---|
+| `payment/VnpaySigner` | Tạo và kiểm tra `vnp_SecureHash` |
+| `payment/VnpayService` | Tạo URL thanh toán, xử lý kết quả (idempotent) |
+| `payment/VnpayController` | `/payment/vnpay/pay/{id}`, `/return`, `/ipn` |
+| `payment/VnpayProperties` | Cấu hình `vnpay.*` |
+| `entity/VnpayTransaction` | Lịch sử từng lần thanh toán |
+| `test/.../VnpaySignerTest`, `VnpayFlowTest` | Test chữ ký (đối chiếu .NET) và toàn luồng pay → IPN → Return |
+
+Chưa làm (bài tập): tra cứu giao dịch `querydr` và hoàn tiền `refund` (POST JSON, checksum ghép bằng dấu `|`), xem mục 2.5.5 và 2.5.6 của tài liệu.
+## Deploy lên Render
+
+Project có sẵn `Dockerfile` và `render.yaml` (Blueprint). Trên dashboard.render.com chọn **New → Blueprint**, trỏ tới repo này. Render tự tạo:
+
+- **techshop-db**: PostgreSQL gói Free. App dùng profile `prod` (`application-prod.properties`), các biến `DB_*` được Render điền tự động.
+- **techshop**: web service chạy Docker, region Singapore.
+
+Khi tạo Blueprint, Render hỏi `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET`. `ADMIN_PASSWORD` do Render sinh ngẫu nhiên; xem trong tab *Environment* của service. Return URL của VNPAY tự lấy từ `RENDER_EXTERNAL_URL`. Trên trang merchant VNPAY, khai báo IPN URL là `https://<app>.onrender.com/payment/vnpay/ipn`.
+
+Lưu ý gói Free:
+- App ngủ sau khoảng 15 phút không có truy cập.
+- Ảnh upload mất mỗi lần deploy lại, vì ổ đĩa không lưu lâu dài.
+- Database Free có hạn dùng.
 ## Ghi chú MySQL
 
 - MySQL của XAMPP thực chất là **MariaDB 10.4** (tương thích MySQL). Driver dùng `mysql-connector-j` nên chuyển sang MySQL 8 thật chỉ cần đổi `DB_URL`.
@@ -150,7 +212,7 @@ Luồng một request, ví dụ thêm vào giỏ:
 4. Dùng Flyway để quản lý schema thay cho `ddl-auto=update`.
 5. Viết REST API `/api/products` trả JSON (`@RestController`).
 6. Viết test cho `OrderService` (trừ kho, hết hàng, hủy đơn) với `@DataJpaTest`.
-7. Tích hợp cổng thanh toán (môi trường sandbox) ở bước đặt hàng.
+7. ~~Tích hợp cổng thanh toán~~ (đã làm VNPAY). Làm tiếp: trang admin tra cứu (`querydr`) và hoàn tiền (`refund`).
 8. Gửi email xác nhận đơn hàng (`spring-boot-starter-mail`).
 9. Đóng gói chạy bằng Docker.
 
