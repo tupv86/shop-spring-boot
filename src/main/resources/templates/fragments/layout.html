@@ -57,7 +57,7 @@
             <a th:href="@{/admin/orders}">Đơn hàng</a>
             <a th:href="@{/admin/products}">Sản phẩm</a>
             <a th:href="@{/admin/categories}">Danh mục</a>
-            <a th:href="@{/h2-console}" target="_blank">Database</a>
+            <a th:if="${@environment.getProperty('spring.h2.console.enabled') == 'true'}" th:href="@{/h2-console}" target="_blank">Database</a>
             <a th:href="@{/}" class="btn btn-sm">Về cửa hàng</a>
             <form th:action="@{/logout}" method="post" class="inline">
                 <button type="submit" class="link-btn">Đăng xuất</button>
